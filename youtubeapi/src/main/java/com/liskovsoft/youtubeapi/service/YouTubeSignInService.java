@@ -114,6 +114,16 @@ public class YouTubeSignInService implements SignInService {
         }
     }
 
+    /** Temporarily authorizes the account-list request during external account enrollment. */
+    public boolean authorizeExternalAccount(String accountId) {
+        String header = createExternalAuthorizationHeader(accountId);
+        if (header == null) return false;
+        Map<String, String> headers = RetrofitOkHttpHelper.getAuthHeaders();
+        headers.clear();
+        headers.put("Authorization", header);
+        return true;
+    }
+
     @Override public boolean isSigned() { return mAccountManager.getSelectedAccount() != null; }
     @Override public List<Account> getAccounts() { return mAccountManager.getAccounts(); }
     @Nullable @Override public Account getSelectedAccount() { return mAccountManager.getSelectedAccount(); }
