@@ -157,7 +157,13 @@ public class YouTubeSignInService implements SignInService {
         Account account = mAccountManager.getSelectedAccount();
         if (account == null) return false;
         if (account instanceof YouTubeAccount && ((YouTubeAccount) account).usesExternalOAuth()) {
-            return mExternalTokenProvider != null;
+            // A registered provider alone does not mean the selected account is authorized.
+            // During startup token restoration may still be running, or refresh may have failed.
+            // Report signed-in only while a token is actually installed for this account.
+            return mExternalTokenProvider != null
+                    && mCachedAuthorizationHeader != null
+                    && Helpers.equals(mCachedAuthorizationHeader,
+                            RetrofitOkHttpHelper.getAuthHeaders().get("Authorization"));
         }
         return true;
     }
