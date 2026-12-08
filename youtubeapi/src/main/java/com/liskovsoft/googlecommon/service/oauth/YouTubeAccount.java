@@ -96,13 +96,18 @@ public class YouTubeAccount implements Account {
             YouTubeAccount account = (YouTubeAccount) obj;
             if (mExternalAccountId != null || account.mExternalAccountId != null) {
                 if (!Helpers.equals(mExternalAccountId, account.mExternalAccountId)) return false;
+                // External Google accounts may expose several YouTube channels.
+                // Never merge profiles by display name/email: those values can be
+                // identical across channels and would silently hide one of them.
                 if (mPageIdToken != null && account.mPageIdToken != null) {
                     return Helpers.equals(mPageIdToken, account.mPageIdToken);
                 }
                 if (mChannelName != null && account.mChannelName != null) {
                     return Helpers.equals(mChannelName, account.mChannelName);
                 }
-                return Helpers.equals(mName, account.mName) && Helpers.equals(mEmail, account.mEmail);
+                // Without a stable channel identity, prefer a visible duplicate over
+                // accidentally merging two distinct channel profiles.
+                return false;
             }
             String token = account.getRefreshToken();
             String pageId = account.getPageIdToken();
