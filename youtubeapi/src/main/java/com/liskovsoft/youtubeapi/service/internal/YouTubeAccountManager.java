@@ -97,6 +97,55 @@ public class YouTubeAccountManager {
         });
     }
 
+    /**
+     * Imports YouTube channels visible to an externally authorized Google account.
+     * The short-lived access token is used for the request only; only the stable account ID
+     * and YouTube channel metadata are persisted.
+     */
+    public Observable<String> signInWithExternalAccount(ExternalOAuthAccount externalAccount) {
+        return Observable.create(emitter -> {
+            try {
+                if (externalAccount == null) {
+                    emitter.onError(new IllegalArgumentException("Google hesabı seçilmedi."));
+                    return;
+                }
+                if (!mSignInService.authorizeExternalAccount(externalAccount.getAccountId())) {
+                    emitter.onError(new IllegalStateException("Google hesabı için YouTube yetkilendirmesi alınamadı."));
+                    return;
+                }
+
+                List<AccountInt> accountsInt = getAuthService().getAccounts();
+                if (accountsInt == null || accountsInt.isEmpty()) {
+                    emitter.onError(new IllegalStateException("Bu Google hesabında kullanılabilir YouTube kanalı bulunamadı."));
+                    return;
+                }
+
+                boolean firstImported = true;
+                for (AccountInt accountInt : accountsInt) {
+                    YouTubeAccount account = YouTubeAccount.fromExternal(accountInt, externalAccount);
+                    account.setSelected(firstImported);
+                    addAccount(account);
+                    firstImported = false;
+                }
+
+                fixSelectedAccount();
+                persistAccounts();
+                onAccountChanged();
+                mSignInService.checkAuth();
+
+                if (!emitter.isDisposed()) {
+                    String label = externalAccount.getEmail() != null
+                            ? externalAccount.getEmail() : externalAccount.getDisplayName();
+                    emitter.onNext(label != null ? label : "Google hesabı bağlandı");
+                    emitter.onComplete();
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "External Google sign-in failed: " + e.getMessage());
+                if (!emitter.isDisposed()) emitter.onError(e);
+            }
+        });
+    }
+
     @Nullable
     public List<Account> getAccounts() {
         return mAccounts;
