@@ -22,6 +22,8 @@ import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
 import io.reactivex.Observable;
 
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class YouTubeAccountManager {
@@ -104,18 +106,23 @@ public class YouTubeAccountManager {
      */
     public Observable<String> signInWithExternalAccount(ExternalOAuthAccount externalAccount) {
         return Observable.create(emitter -> {
+            Map<String, String> authHeaders = com.liskovsoft.googlecommon.common.helpers.RetrofitOkHttpHelper.getAuthHeaders();
+            Map<String, String> previousHeaders = new HashMap<>(authHeaders);
+            boolean accountActivated = false;
             try {
                 if (externalAccount == null) {
                     emitter.onError(new IllegalArgumentException("Google hesabı seçilmedi."));
                     return;
                 }
                 if (!mSignInService.authorizeExternalAccount(externalAccount.getAccountId())) {
+                    restoreAuthHeaders(authHeaders, previousHeaders);
                     emitter.onError(new IllegalStateException("Google hesabı için YouTube yetkilendirmesi alınamadı."));
                     return;
                 }
 
                 List<AccountInt> accountsInt = getAuthService().getAccounts();
                 if (accountsInt == null || accountsInt.isEmpty()) {
+                    restoreAuthHeaders(authHeaders, previousHeaders);
                     emitter.onError(new IllegalStateException("Bu Google hesabında kullanılabilir YouTube kanalı bulunamadı."));
                     return;
                 }
@@ -132,6 +139,7 @@ public class YouTubeAccountManager {
                 persistAccounts();
                 onAccountChanged();
                 mSignInService.checkAuth();
+                accountActivated = true;
 
                 if (!emitter.isDisposed()) {
                     String label = externalAccount.getEmail() != null
@@ -140,6 +148,9 @@ public class YouTubeAccountManager {
                     emitter.onComplete();
                 }
             } catch (Exception e) {
+                if (!accountActivated) {
+                    restoreAuthHeaders(authHeaders, previousHeaders);
+                }
                 Log.e(TAG, "External Google sign-in failed: " + e.getMessage());
                 if (!emitter.isDisposed()) emitter.onError(e);
             }
@@ -188,6 +199,11 @@ public class YouTubeAccountManager {
 
         persistAccounts();
         onAccountChanged();
+    }
+
+    private static void restoreAuthHeaders(Map<String, String> target, Map<String, String> snapshot) {
+        target.clear();
+        target.putAll(snapshot);
     }
 
     private void addAccount(Account newAccount) {
