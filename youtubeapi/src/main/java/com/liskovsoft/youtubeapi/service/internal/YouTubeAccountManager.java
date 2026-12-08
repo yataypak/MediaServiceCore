@@ -128,15 +128,20 @@ public class YouTubeAccountManager {
                     return;
                 }
 
-                boolean firstImported = true;
+                boolean hasServerSelectedChannel = false;
                 for (AccountInt accountInt : accountsInt) {
                     YouTubeAccount account = YouTubeAccount.fromExternal(accountInt, externalAccount);
-                    account.setSelected(firstImported);
+                    // Preserve the active channel reported by YouTube instead of
+                    // silently selecting the first item returned by the account list.
+                    account.setSelected(accountInt.isSelected());
+                    if (accountInt.isSelected()) hasServerSelectedChannel = true;
                     addAccount(account);
-                    firstImported = false;
                 }
 
-                fixSelectedAccount();
+                // Some older responses omit the active marker; retain a safe fallback.
+                if (!hasServerSelectedChannel) {
+                    fixSelectedAccount();
+                }
                 persistAccounts();
                 onAccountChanged();
                 mSignInService.checkAuth();
