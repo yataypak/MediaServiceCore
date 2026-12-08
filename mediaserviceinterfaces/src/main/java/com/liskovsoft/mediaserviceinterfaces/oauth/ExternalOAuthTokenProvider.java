@@ -29,4 +29,7 @@ public interface ExternalOAuthTokenProvider {
      * during selectAccount(scopes), because media requests may call this method on an IO thread.
      */
     Single<ExternalOAuthToken> requestToken(String accountId, List<String> scopes);
+
+    /** Removes the host-side non-secret account handle when the user removes their last channel. */
+    void forgetAccount(String accountId);
 }
