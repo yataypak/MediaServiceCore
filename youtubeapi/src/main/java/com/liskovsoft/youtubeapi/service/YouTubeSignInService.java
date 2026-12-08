@@ -149,7 +149,22 @@ public class YouTubeSignInService implements SignInService {
     }
     @Override public List<Account> getAccounts() { return mAccountManager.getAccounts(); }
     @Nullable @Override public Account getSelectedAccount() { return mAccountManager.getSelectedAccount(); }
-    public void invalidateCache() { mCachedAuthorizationHeader = null; mCacheUpdateTime = 0; mExternalTokenExpiresAtMillis = 0; }
+    /**
+     * Invalidates the in-memory token and immediately removes headers belonging to the
+     * previously selected account. Waiting for the next API call to refresh the cache
+     * could otherwise send the old account's Authorization or page ID after account switch.
+     */
+    public synchronized void invalidateCache() {
+        mCachedAuthorizationHeader = null;
+        mCacheUpdateTime = 0;
+        mExternalTokenExpiresAtMillis = 0;
+
+        if (!Helpers.isJUnitTest()) {
+            Map<String, String> headers = RetrofitOkHttpHelper.getAuthHeaders();
+            headers.remove("Authorization");
+            headers.remove("X-Goog-Pageid");
+        }
+    }
 
     @Override public synchronized void selectAccount(Account account) { mAccountManager.selectAccount(account); }
     @Override public synchronized void removeAccount(Account account) { mAccountManager.removeAccount(account); }
