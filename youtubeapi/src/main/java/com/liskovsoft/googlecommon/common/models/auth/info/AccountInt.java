@@ -68,6 +68,6 @@ public class AccountInt {
      * This token token used along with the access token to support restricted videos
      */
     public String getPageIdToken() {
-        return mPageIdTokens != null ? mPageIdTokens.get(0) : null;
+        return mPageIdTokens != null && !mPageIdTokens.isEmpty() ? mPageIdTokens.get(0) : null;
     }
 }
