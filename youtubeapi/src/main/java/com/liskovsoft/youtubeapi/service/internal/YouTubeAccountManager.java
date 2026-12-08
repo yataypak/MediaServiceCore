@@ -234,6 +234,12 @@ public class YouTubeAccountManager {
     public void removeAccount(Account account) {
         if (account != null && mAccounts.contains(account)) {
             mAccounts.remove(account);
+
+            // Removing the selected channel must not leave the remaining channels
+            // signed out. Select a surviving profile before persisting the list.
+            if (getSelectedAccount() == null && !mAccounts.isEmpty()) {
+                ((YouTubeAccount) mAccounts.get(0)).setSelected(true);
+            }
             persistAccounts();
 
             if (account instanceof YouTubeAccount && ((YouTubeAccount) account).usesExternalOAuth()) {
