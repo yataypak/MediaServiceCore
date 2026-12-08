@@ -236,6 +236,22 @@ public class YouTubeAccountManager {
             mAccounts.remove(account);
             persistAccounts();
 
+            if (account instanceof YouTubeAccount && ((YouTubeAccount) account).usesExternalOAuth()) {
+                String externalId = ((YouTubeAccount) account).getExternalAccountId();
+                boolean stillReferenced = false;
+                for (Account remaining : mAccounts) {
+                    if (remaining instanceof YouTubeAccount
+                            && ((YouTubeAccount) remaining).usesExternalOAuth()
+                            && Helpers.equals(externalId, ((YouTubeAccount) remaining).getExternalAccountId())) {
+                        stillReferenced = true;
+                        break;
+                    }
+                }
+                if (!stillReferenced) {
+                    mSignInService.forgetExternalAccount(externalId);
+                }
+            }
+
             onAccountChanged();
         }
     }
