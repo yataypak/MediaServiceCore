@@ -29,6 +29,7 @@ public class YouTubeSignInService implements SignInService {
     private volatile ExternalOAuthTokenProvider mExternalTokenProvider;
     private String mCachedAuthorizationHeader;
     private long mCacheUpdateTime;
+    private long mExternalTokenExpiresAtMillis;
 
     private YouTubeSignInService() {
         mAccountManager = YouTubeAccountManager.instance(this);
@@ -71,7 +72,8 @@ public class YouTubeSignInService implements SignInService {
     private synchronized void updateAuthHeadersIfNeeded() {
         if (mCachedAuthorizationHeader != null
                 && Helpers.equals(mCachedAuthorizationHeader, RetrofitOkHttpHelper.getAuthHeaders().get("Authorization"))
-                && System.currentTimeMillis() - mCacheUpdateTime < TOKEN_REFRESH_PERIOD_MS) return;
+                && System.currentTimeMillis() - mCacheUpdateTime < TOKEN_REFRESH_PERIOD_MS
+                && (mExternalTokenExpiresAtMillis == 0 || System.currentTimeMillis() < mExternalTokenExpiresAtMillis - 60_000L)) return;
         updateAuthHeaders();
         mCacheUpdateTime = System.currentTimeMillis();
     }
@@ -104,6 +106,7 @@ public class YouTubeSignInService implements SignInService {
                 Log.e(TAG, "External OAuth provider returned an expired token.");
                 return null;
             }
+            mExternalTokenExpiresAtMillis = token.getExpiresAtMillis();
             return token.getTokenType() + " " + token.getAccessToken();
         } catch (Exception e) {
             Log.e(TAG, "External OAuth token request failed: " + e.getMessage());
@@ -114,7 +117,7 @@ public class YouTubeSignInService implements SignInService {
     @Override public boolean isSigned() { return mAccountManager.getSelectedAccount() != null; }
     @Override public List<Account> getAccounts() { return mAccountManager.getAccounts(); }
     @Nullable @Override public Account getSelectedAccount() { return mAccountManager.getSelectedAccount(); }
-    public void invalidateCache() { mCachedAuthorizationHeader = null; mCacheUpdateTime = 0; }
+    public void invalidateCache() { mCachedAuthorizationHeader = null; mCacheUpdateTime = 0; mExternalTokenExpiresAtMillis = 0; }
 
     @Override public synchronized void selectAccount(Account account) { mAccountManager.selectAccount(account); }
     @Override public synchronized void removeAccount(Account account) { mAccountManager.removeAccount(account); }
