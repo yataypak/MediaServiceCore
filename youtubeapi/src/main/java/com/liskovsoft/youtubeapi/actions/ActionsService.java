@@ -19,7 +19,7 @@ public class ActionsService {
     }
 
     public void setLike(String videoId) {
-        checkAuth();
+        if (!checkAuth()) return;
         Call<ActionResult> wrapper =
                 mActionsApi.setLike(ActionsApiHelper.getLikeActionQuery(videoId));
 
@@ -27,7 +27,7 @@ public class ActionsService {
     }
 
     public void removeLike(String videoId) {
-        checkAuth();
+        if (!checkAuth()) return;
         Call<ActionResult> wrapper =
                 mActionsApi.removeLike(ActionsApiHelper.getLikeActionQuery(videoId));
 
@@ -35,7 +35,7 @@ public class ActionsService {
     }
 
     public void setDislike(String videoId) {
-        checkAuth();
+        if (!checkAuth()) return;
         Call<ActionResult> wrapper =
                 mActionsApi.setDislike(ActionsApiHelper.getLikeActionQuery(videoId));
 
@@ -43,7 +43,7 @@ public class ActionsService {
     }
 
     public void removeDislike(String videoId) {
-        checkAuth();
+        if (!checkAuth()) return;
         Call<ActionResult> wrapper =
                 mActionsApi.removeDislike(ActionsApiHelper.getLikeActionQuery(videoId));
 
@@ -59,7 +59,7 @@ public class ActionsService {
             return;
         }
 
-        checkAuth();
+        if (!checkAuth()) return;
         Call<ActionResult> wrapper =
                 mActionsApi.subscribe(ActionsApiHelper.getSubscribeActionQuery(channelId, params));
 
@@ -72,7 +72,7 @@ public class ActionsService {
             return;
         }
 
-        checkAuth();
+        if (!checkAuth()) return;
         Call<ActionResult> wrapper =
                 mActionsApi.unsubscribe(ActionsApiHelper.getSubscribeActionQuery(channelId, null));
 
@@ -80,25 +80,25 @@ public class ActionsService {
     }
 
     public void pauseWatchHistory() {
-        checkAuth();
+        if (!checkAuth()) return;
         Call<Void> wrapper = mActionsApi.pauseWatchHistory(ActionsApiHelper.getEmptyQuery());
         RetrofitHelper.get(wrapper);
     }
 
     public void resumeWatchHistory() {
-        checkAuth();
+        if (!checkAuth()) return;
         Call<Void> wrapper = mActionsApi.resumeWatchHistory(ActionsApiHelper.getEmptyQuery());
         RetrofitHelper.get(wrapper);
     }
 
     public void clearWatchHistory() {
-        checkAuth();
+        if (!checkAuth()) return;
         Call<Void> wrapper = mActionsApi.clearWatchHistory(ActionsApiHelper.getEmptyQuery());
         RetrofitHelper.get(wrapper);
     }
 
     public void clearSearchHistory() {
-        checkAuth();
+        if (!checkAuth()) return;
         // Empty start suggestions fix: use anonymous search
         //boolean skipAuth = getBrowseService().getSuggestToken() == null;
 
@@ -107,8 +107,14 @@ public class ActionsService {
     }
 
     /** Refreshes the selected account's Authorization header before every mutating request. */
-    private static void checkAuth() {
-        YouTubeSignInService.instance().checkAuth();
+    private static boolean checkAuth() {
+        YouTubeSignInService signInService = YouTubeSignInService.instance();
+        signInService.checkAuth();
+        if (!signInService.isSigned()) {
+            Log.e(TAG, "Action canceled: selected YouTube account is not authorized.");
+            return false;
+        }
+        return true;
     }
 
     @NonNull
