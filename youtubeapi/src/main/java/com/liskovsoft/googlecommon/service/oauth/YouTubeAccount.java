@@ -95,9 +95,14 @@ public class YouTubeAccount implements Account {
         if (obj instanceof YouTubeAccount) {
             YouTubeAccount account = (YouTubeAccount) obj;
             if (mExternalAccountId != null || account.mExternalAccountId != null) {
-                return Helpers.equals(mExternalAccountId, account.mExternalAccountId)
-                        && Helpers.equals(mPageIdToken, account.mPageIdToken)
-                        && Helpers.equals(mChannelName, account.mChannelName);
+                if (!Helpers.equals(mExternalAccountId, account.mExternalAccountId)) return false;
+                if (mPageIdToken != null && account.mPageIdToken != null) {
+                    return Helpers.equals(mPageIdToken, account.mPageIdToken);
+                }
+                if (mChannelName != null && account.mChannelName != null) {
+                    return Helpers.equals(mChannelName, account.mChannelName);
+                }
+                return Helpers.equals(mName, account.mName) && Helpers.equals(mEmail, account.mEmail);
             }
             String token = account.getRefreshToken();
             String pageId = account.getPageIdToken();
