@@ -75,6 +75,14 @@ public class YouTubeSignInService implements SignInService {
     }
     public void checkAuth() { updateAuthHeadersIfNeeded(); }
 
+    /** Clears only the host's non-secret mapping; Google credentials remain managed by GmsCore. */
+    public void forgetExternalAccount(String accountId) {
+        ExternalOAuthTokenProvider provider = mExternalTokenProvider;
+        if (provider != null && accountId != null) {
+            provider.forgetAccount(accountId);
+        }
+    }
+
     private synchronized void updateAuthHeadersIfNeeded() {
         if (mCachedAuthorizationHeader != null
                 && Helpers.equals(mCachedAuthorizationHeader, RetrofitOkHttpHelper.getAuthHeaders().get("Authorization"))
