@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.mediaserviceinterfaces.SignInService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.oauth.ExternalOAuthToken;
+import com.liskovsoft.mediaserviceinterfaces.oauth.ExternalOAuthAccount;
 import com.liskovsoft.mediaserviceinterfaces.oauth.ExternalOAuthTokenProvider;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -67,6 +68,11 @@ public class YouTubeSignInService implements SignInService {
     }
 
     @Override public Observable<String> signInObserve() { return mAccountManager.signInObserve(); }
+
+    /** Starts enrollment after the host has selected and authorized a Google account. */
+    public Observable<String> signInWithExternalAccount(ExternalOAuthAccount account) {
+        return mAccountManager.signInWithExternalAccount(account);
+    }
     public void checkAuth() { updateAuthHeadersIfNeeded(); }
 
     private synchronized void updateAuthHeadersIfNeeded() {
