@@ -129,8 +129,10 @@ public class YouTubeAccountManager {
                 }
 
                 boolean hasServerSelectedChannel = false;
+                YouTubeAccount firstImportedAccount = null;
                 for (AccountInt accountInt : accountsInt) {
                     YouTubeAccount account = YouTubeAccount.fromExternal(accountInt, externalAccount);
+                    if (firstImportedAccount == null) firstImportedAccount = account;
                     // Preserve the active channel reported by YouTube instead of
                     // silently selecting the first item returned by the account list.
                     account.setSelected(accountInt.isSelected());
@@ -138,9 +140,13 @@ public class YouTubeAccountManager {
                     addAccount(account);
                 }
 
-                // Some older responses omit the active marker; retain a safe fallback.
-                if (!hasServerSelectedChannel) {
-                    fixSelectedAccount();
+                // Some responses omit the active marker. In that case the newly
+                // connected Google account must still become the active session.
+                if (!hasServerSelectedChannel && firstImportedAccount != null) {
+                    for (Account existing : mAccounts) {
+                        ((YouTubeAccount) existing).setSelected(false);
+                    }
+                    firstImportedAccount.setSelected(true);
                 }
                 persistAccounts();
                 onAccountChanged();
