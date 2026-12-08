@@ -320,9 +320,16 @@ public class YouTubeAccountManager {
         List<Account> storedAccounts = getAccounts();
 
         if (storedAccounts != null && !storedAccounts.isEmpty()) {
-            List<AccountInt> newAccounts = getAuthService().getAccounts();
-
             Account selectedAccount = getSelectedAccount();
+            // External OAuth accounts already carry host-owned identity and channel metadata.
+            // Never import them again as legacy refresh-token accounts.
+            if (selectedAccount instanceof YouTubeAccount
+                    && ((YouTubeAccount) selectedAccount).usesExternalOAuth()) {
+                mStorageSynced = true;
+                return;
+            }
+
+            List<AccountInt> newAccounts = getAuthService().getAccounts();
 
             if (newAccounts != null) {
                 for (AccountInt newAccount : newAccounts) {
