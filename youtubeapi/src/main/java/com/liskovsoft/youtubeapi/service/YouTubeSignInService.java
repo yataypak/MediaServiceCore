@@ -130,7 +130,15 @@ public class YouTubeSignInService implements SignInService {
         return true;
     }
 
-    @Override public boolean isSigned() { return mAccountManager.getSelectedAccount() != null; }
+    @Override
+    public boolean isSigned() {
+        Account account = mAccountManager.getSelectedAccount();
+        if (account == null) return false;
+        if (account instanceof YouTubeAccount && ((YouTubeAccount) account).usesExternalOAuth()) {
+            return mExternalTokenProvider != null;
+        }
+        return true;
+    }
     @Override public List<Account> getAccounts() { return mAccountManager.getAccounts(); }
     @Nullable @Override public Account getSelectedAccount() { return mAccountManager.getSelectedAccount(); }
     public void invalidateCache() { mCachedAuthorizationHeader = null; mCacheUpdateTime = 0; mExternalTokenExpiresAtMillis = 0; }
