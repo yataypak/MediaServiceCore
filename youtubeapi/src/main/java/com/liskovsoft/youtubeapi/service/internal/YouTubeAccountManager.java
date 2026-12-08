@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.googlecommon.common.models.auth.AccessToken;
+import com.liskovsoft.googlecommon.common.helpers.RetrofitOkHttpHelper;
 import com.liskovsoft.mediaserviceinterfaces.SignInService.OnAccountChange;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.oauth.ExternalOAuthAccount;
@@ -106,7 +107,7 @@ public class YouTubeAccountManager {
      */
     public Observable<String> signInWithExternalAccount(ExternalOAuthAccount externalAccount) {
         return Observable.create(emitter -> {
-            Map<String, String> authHeaders = com.liskovsoft.googlecommon.common.helpers.RetrofitOkHttpHelper.getAuthHeaders();
+            Map<String, String> authHeaders = RetrofitOkHttpHelper.getAuthHeaders();
             Map<String, String> previousHeaders = new HashMap<>(authHeaders);
             boolean accountActivated = false;
             try {
