@@ -36,6 +36,20 @@ public class YouTubeSignInService implements SignInService {
         mAccountManager = YouTubeAccountManager.instance(this);
         GlobalPreferences.setOnInit(() -> {
             mAccountManager.init();
+            Account selected = mAccountManager.getSelectedAccount();
+            if (selected instanceof YouTubeAccount
+                    && ((YouTubeAccount) selected).usesExternalOAuth()) {
+                // AccountManager token retrieval can block while GmsCore refreshes credentials.
+                // Never perform that synchronous wait on the application startup/UI thread.
+                io.reactivex.schedulers.Schedulers.io().scheduleDirect(() -> {
+                    try {
+                        updateAuthHeadersIfNeeded();
+                    } catch (Exception e) {
+                        Log.e(TAG, "External account authorization initialization failed: " + e.getMessage());
+                    }
+                });
+                return;
+            }
             try {
                 updateAuthHeadersIfNeeded();
             } catch (Exception e) {
