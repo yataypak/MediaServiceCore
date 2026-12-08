@@ -13,6 +13,9 @@ import io.reactivex.Single;
  * access tokens as refresh tokens.
  */
 public interface ExternalOAuthTokenProvider {
+    /** Launches the host's native Google account chooser and returns the chosen non-secret identity. */
+    Single<ExternalOAuthAccount> selectAccount();
+
     /** Returns the non-secret Google accounts available to the user. */
     Single<List<ExternalOAuthAccount>> getAccounts();
 
